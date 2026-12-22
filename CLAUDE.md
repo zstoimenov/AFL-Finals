@@ -54,7 +54,7 @@ src/
   components/         presentational React; no data fetching, minimal logic
 public/data/          generated snapshots (games/standings/tips/meta + history/)
 scripts/              Node ESM data + build scripts (squiggle.mjs is shared)
-.github/workflows/    deploy.yml, update-data.yml, fetch-history.yml
+.github/workflows/    deploy.yml, update-data.yml, fetch-history.yml, secret-scan.yml
 ```
 
 ### Domain modules (`src/domain/`)
@@ -208,6 +208,9 @@ seasons must never be rendered as if they used the current format.
   (completed-game corpus for the prior) and `history/index.json` (manifest).
 - **`deploy.yml`** — on push to `main`: `npm ci`, `npm test`, `npm run build`, publish
   `dist/` to Pages.
+- **`secret-scan.yml`** — gitleaks on every push and pull request (that push's commits
+  only); run it by hand (`workflow_dispatch`) to scan the whole history. Not part of the
+  data pipeline; it fails the run if a key or token reaches a commit.
 
 Current state of the committed data: live season **2026** (`meta.source: "squiggle"`,
 round 24/24), archive holds **2022–2025** real seasons. `scripts/generate-seed.mjs`
