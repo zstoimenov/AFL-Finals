@@ -175,8 +175,8 @@
   "losses": 16,
   "draws": 0,
   "pts": 28,
-  "percentage": 88.037109375,
-  "for": 1803,
+  "percentage": 88.0859375,
+  "for": 1804,
   "against": 2048
  },
  {
@@ -211,8 +211,8 @@
   "losses": 21,
   "draws": 0,
   "pts": 8,
-  "percentage": 64.6346386758175,
+  "percentage": 64.6085552865214,
   "for": 1601,
-  "against": 2477
+  "against": 2478
  }
 ]
