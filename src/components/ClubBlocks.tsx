@@ -3,7 +3,7 @@ import type { Game, Snapshot } from '../domain/types';
 import type { ClubResult } from '../domain/club';
 import type { SimOutput } from '../domain/simulate';
 import { computeRatings, squiggleProb, blendedHomeProb } from '../domain/predict';
-import { formatGameDateTime, formatProbability } from '../domain/format';
+import { formatKickoff, formatProbability } from '../domain/format';
 import { teamAbbrev, teamShortName } from '../domain/teams';
 import TeamChip from './TeamChip';
 
@@ -158,7 +158,7 @@ export function RunHome({
               </span>
             </div>
             <div className="runhome-meta">
-              {formatGameDateTime(g.date, g.unixtime)}
+              {formatKickoff(g)}
               {g.venue ? ` · ${g.venue}` : ''}
               {sqTeam != null && ` · Squiggle ${Math.round(sqTeam * 100)}%`}
             </div>

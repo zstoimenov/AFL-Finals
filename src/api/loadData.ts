@@ -1,3 +1,4 @@
+import { markUnscheduled } from '../domain/schedule';
 import type {
   Game,
   HistoryIndexEntry,
@@ -30,7 +31,7 @@ export async function loadSnapshot(bustCache = false): Promise<Snapshot> {
     get<Snapshot['tips']>('tips'),
     get<Snapshot['meta']>('meta')
   ]);
-  return { games, standings, tips, meta };
+  return { games: markUnscheduled(games), standings, tips, meta };
 }
 
 async function getData<T>(path: string, fallback: T): Promise<T> {

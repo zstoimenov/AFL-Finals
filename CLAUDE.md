@@ -64,6 +64,7 @@ scripts/              Node ESM data + build scripts (squiggle.mjs is shared)
 | `types.ts` | Squiggle-shaped `Game` / `Standing` / `Tip` / `Meta` / `Snapshot`, plus `TeamLocks`, `BracketMatch`, `SimResult`, `FinalsFormat`. |
 | `teams.ts` | The 18 clubs keyed by **Squiggle team id**, names/abbrevs/colours, `inkOn`, `teamAccent`. |
 | `ladder.ts` | Standings sort, remaining games, current H&A round, finals-game filter. |
+| `schedule.ts` | Flags fixtures whose kickoff is Squiggle filler for a round the AFL has not scheduled (`timeTbc`), so screens say TBC. |
 | `locks.ts` | Conservative clinch/elimination engine (`computeLocks`, `lockLabel`). |
 | `bracket.ts` | The 2026 five-week bracket rules: slot participants, wildcard re-seeding, classifying real finals games. |
 | `buildBracket.ts` | Assembles the displayable bracket from snapshot + sim + locks. |

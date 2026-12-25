@@ -74,6 +74,16 @@ export function remainingGamesByTeam(games: Game[]): Map<number, Game[]> {
   return map;
 }
 
+/**
+ * Whether ladder positions mean anything yet: every club has played at least once.
+ * Before that the clubs still on zero are split only by the last tiebreak, their id,
+ * which is alphabetical, so "2nd on the ladder" would be a fact about spelling.
+ * Anything that makes a claim from a rank asks here first.
+ */
+export function ladderSettled(standings: Standing[]): boolean {
+  return standings.length > 0 && standings.every((s) => s.played > 0);
+}
+
 /** Standings sorted by ladder rank (pts desc, percentage desc). */
 export function sortedStandings(standings: Standing[]): Standing[] {
   return [...standings].sort(

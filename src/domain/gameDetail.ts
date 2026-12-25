@@ -5,7 +5,7 @@ import type { Meeting } from './seasonStats';
 import { recentResults } from './club';
 import { completedGames, gameStart } from './features';
 import { rateGames } from './interest';
-import { sortedStandings } from './ladder';
+import { ladderSettled, sortedStandings } from './ladder';
 import {
   blendedHomeProb,
   computeRatings,
@@ -102,6 +102,7 @@ export function buildGameDetail(
   const meetings = h2h.meetings.filter((m) => m.game.id !== game.id).slice(0, MEETINGS_SHOWN);
 
   const ladder = sortedStandings(snapshot.standings);
+  const settled = ladderSettled(snapshot.standings);
   const homeVenues = homeVenuesByTeam([...priorHistory, ...snapshot.games]);
   // form is the club's shape going in, so a played game must not count itself
   const before = complete
@@ -113,7 +114,7 @@ export function buildGameDetail(
     return {
       teamId,
       home: isHome,
-      rank: row ? ladder.indexOf(row) + 1 : null,
+      rank: row && settled ? ladder.indexOf(row) + 1 : null,
       pts: row?.pts ?? null,
       form: recentResults(before, teamId, FORM_GAMES),
       travelling: !isHome && isAwayTravelling(homeVenues, game)

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { Game, Snapshot, WeatherSnapshot } from '../domain/types';
 import type { GameSideDetail } from '../domain/gameDetail';
 import { buildGameDetail } from '../domain/gameDetail';
-import { formatGameDateTime } from '../domain/format';
+import { formatKickoff } from '../domain/format';
 import { teamAbbrev, teamShortName } from '../domain/teams';
 import { isFavourite } from '../domain/favourite';
 import { consensusSummary, tipForGame } from '../domain/consensus';
@@ -41,7 +41,7 @@ export default function GameDetail({
     () => buildGameDetail(snapshot, game, history, weather),
     [snapshot, game, history, weather]
   );
-  const forecast = weatherFor(weather, game.id);
+  const forecast = game.timeTbc ? null : weatherFor(weather, game.id);
   const conditions = weatherSummary(forecast);
   const conditionsNote = weatherNote(forecast);
   const split = consensusSummary(tipForGame(snapshot, game));
@@ -49,7 +49,7 @@ export default function GameDetail({
   const hp = Math.round(detail.modelHomeProb * 100);
   const sq = detail.squiggleHomeProb;
   const fav = isFavourite(game.hteamid) || isFavourite(game.ateamid);
-  const when = formatGameDateTime(game.date, game.unixtime);
+  const when = formatKickoff(game);
   const round =
     game.is_final > 0 ? `Finals week ${game.is_final}` : game.round === 0 ? 'Opening Round' : `Round ${game.round}`;
 

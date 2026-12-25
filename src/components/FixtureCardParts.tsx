@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from 'react';
 import type { Game } from '../domain/types';
-import { formatGameDateTime } from '../domain/format';
+import { formatKickoff } from '../domain/format';
 import { teamShortName } from '../domain/teams';
 import { GameSelectContext } from '../gameSelect';
 import TeamChip from './TeamChip';
@@ -40,7 +40,7 @@ export function CardOpen({ game }: { game: Game }) {
 export function CardMeta({ game, tag }: { game: Game; tag?: ReactNode }) {
   return (
     <div className="fx-meta">
-      <span className="fx-when">{formatGameDateTime(game.date, game.unixtime)}</span>
+      <span className="fx-when">{formatKickoff(game)}</span>
       {tag}
     </div>
   );
