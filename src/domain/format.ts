@@ -1,3 +1,5 @@
+import type { Game } from './types';
+
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -107,6 +109,15 @@ export function formatGameDateTime(date: string, unixtime?: number | null): stri
   if (hh == null) return datePart;
   // the published string is already 24-hour, so it carries straight through
   return `${datePart} · ${hh}:${mm}`;
+}
+
+/**
+ * A fixture's kickoff line. The one to use for any game that may still be to come:
+ * a round the AFL has not scheduled carries a filler date, and printing it would
+ * state a kickoff nobody has set.
+ */
+export function formatKickoff(game: Pick<Game, 'date' | 'unixtime' | 'timeTbc'>): string {
+  return game.timeTbc ? 'Date and time TBC' : formatGameDateTime(game.date, game.unixtime);
 }
 
 /**

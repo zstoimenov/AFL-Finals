@@ -3,7 +3,7 @@ import type { BracketMatch, BracketSide, Game } from '../domain/types';
 import type { FinalsContext, FinalsSide } from '../domain/finalsContext';
 import { TEAMS, teamAbbrev, teamAccent, teamShortName } from '../domain/teams';
 import { isFavourite } from '../domain/favourite';
-import { formatGameDateTime } from '../domain/format';
+import { formatKickoff } from '../domain/format';
 import TeamChip from './TeamChip';
 import { CardOpen } from './FixtureCardParts';
 
@@ -99,7 +99,7 @@ function WhenLine({ game }: { game: Game | null }) {
   }
   return (
     <p className="gamewhen">
-      {formatGameDateTime(game.date, game.unixtime)}
+      {formatKickoff(game)}
       {game.venue && <span className="whenvenue">{game.venue}</span>}
     </p>
   );

@@ -323,7 +323,7 @@ function FixtureRow({
   const sq = squiggleProb(snapshot, game.hteamid, game.ateamid, game.id);
   const sqMargin = squiggleMargin(snapshot, game.hteamid, game.ateamid, game.id);
   const fav = gameHasFavourite(game);
-  const today = isGameToday(game.unixtime, game.date);
+  const today = !game.timeTbc && isGameToday(game.unixtime, game.date);
   const cls = `fixturerow${fav ? ' fav-game' : ''}${today ? ' today' : ''}`;
   return (
     <article className={cls}>

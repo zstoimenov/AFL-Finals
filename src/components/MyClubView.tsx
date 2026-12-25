@@ -14,11 +14,11 @@ import {
 } from '../domain/club';
 import { TEAMS, inkOn, teamAbbrev, teamShortName } from '../domain/teams';
 import { setFavourite } from '../domain/favourite';
-import { sortedStandings } from '../domain/ladder';
+import { ladderSettled, sortedStandings } from '../domain/ladder';
 import { premierOf } from '../domain/season';
 import { lockLabel } from '../domain/locks';
 import { computeRatings, blendedHomeProb, squiggleProb } from '../domain/predict';
-import { formatGameDateTime, formatProbability } from '../domain/format';
+import { formatKickoff, formatProbability } from '../domain/format';
 import TeamChip from './TeamChip';
 import LockBadge from './LockBadge';
 import ProbBar from './ProbBar';
@@ -137,6 +137,7 @@ function Dashboard({
   const club = TEAMS[teamId];
   const ladder = sortedStandings(snapshot.standings);
   const rank = ladder.findIndex((s) => s.id === teamId) + 1;
+  const settled = ladderSettled(snapshot.standings);
   const standing = ladder[rank - 1];
   const lock = locks.find((l) => l.teamId === teamId);
   const label = lock ? lockLabel(lock) : null;
@@ -216,7 +217,8 @@ function Dashboard({
           <div className="clubhero-id">
             <h3>{club.name}</h3>
             <p className="clubhero-line">
-              {ordinal(rank)} on the ladder · {standing.wins}–{standing.losses}
+              {settled ? `${ordinal(rank)} on the ladder` : 'No ladder position yet'} ·{' '}
+              {standing.wins}–{standing.losses}
               {standing.draws > 0 ? `–${standing.draws}` : ''} · {standing.pts} pts ·{' '}
               {standing.percentage.toFixed(1)}%
             </p>
@@ -332,20 +334,24 @@ function Dashboard({
         </>
       )}
 
-      <h3 className="club-heading">Around you on the ladder</h3>
-      <ol className="neighbours">
-        {neighbours.map((s) => {
-          const at = ladder.indexOf(s) + 1;
-          return (
-            <li key={s.id} className={s.id === teamId ? 'neighbour you' : 'neighbour'}>
-              <span className="neighbour-rank">{at}</span>
-              <TeamChip teamId={s.id} short />
-              <span className="neighbour-pts">{s.pts} pts</span>
-              <span className="neighbour-pct">{s.percentage.toFixed(1)}%</span>
-            </li>
-          );
-        })}
-      </ol>
+      {settled && (
+        <>
+          <h3 className="club-heading">Around you on the ladder</h3>
+          <ol className="neighbours">
+            {neighbours.map((s) => {
+              const at = ladder.indexOf(s) + 1;
+              return (
+                <li key={s.id} className={s.id === teamId ? 'neighbour you' : 'neighbour'}>
+                  <span className="neighbour-rank">{at}</span>
+                  <TeamChip teamId={s.id} short />
+                  <span className="neighbour-pts">{s.pts} pts</span>
+                  <span className="neighbour-pct">{s.percentage.toFixed(1)}%</span>
+                </li>
+              );
+            })}
+          </ol>
+        </>
+      )}
 
       <h3 className="club-heading">The book, since {archiveFrom}</h3>
       {pastSeasons.length > 0 && (
@@ -445,7 +451,7 @@ function NextGame({
   return (
     <article className="nextgame">
       <CardOpen game={game} />
-      <div className="nextgame-when">{formatGameDateTime(game.date, game.unixtime)}</div>
+      <div className="nextgame-when">{formatKickoff(game)}</div>
       <div className="nextgame-who">
         <span className={isHome ? 'ha home' : 'ha away'}>{isHome ? 'vs' : '@'}</span>
         <TeamChip teamId={opponentId} />

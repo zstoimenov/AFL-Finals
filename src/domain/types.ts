@@ -20,6 +20,9 @@ export interface Game {
   date: string;
   /** absolute kickoff instant (epoch seconds) — used to render AWST */
   unixtime?: number | null;
+  /** true when `date`/`unixtime` are filler for a round the AFL has not scheduled
+   * yet. Derived on load (`domain/schedule`), never present in the data files. */
+  timeTbc?: boolean;
   venue: string | null;
   /** 0 = home & away; >0 = finals week number (Squiggle marks finals rounds after the last H&A round) */
   is_final: number;

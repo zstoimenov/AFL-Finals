@@ -1,6 +1,6 @@
 import type { Game, Snapshot, Standing, TeamLocks, WeatherSnapshot } from './types';
 import { computeLocks } from './locks';
-import { sortedStandings } from './ladder';
+import { ladderSettled, sortedStandings } from './ladder';
 import { ladderCutLines } from './season';
 import { completedGames, gameStart } from './features';
 import { blendedHomeProb, computeRatings } from './predict';
@@ -174,6 +174,7 @@ export function rateGames(
   const rankOf = new Map(ladder.map((s, i) => [s.id, i + 1]));
   const ptsOf = new Map(ladder.map((s) => [s.id, s.pts]));
   const cuts = ladderCutLines(snapshot.meta);
+  const settled = ladderSettled(snapshot.standings);
 
   const withStakes = opts.stakes !== false;
   const baseLocks = withStakes ? computeLocks(snapshot.standings, snapshot.games) : [];
@@ -190,7 +191,7 @@ export function rateGames(
       divided(snapshot, game),
       conditions(game, opts.weather ?? null),
       ...stakes(snapshot, game, lockOf, withStakes),
-      ...ladderPosition(game, rankOf, ptsOf, ladder, cuts),
+      ...(settled ? ladderPosition(game, rankOf, ptsOf, ladder, cuts) : []),
       ...clubHistory(game, meetings, snapshot.meta.year),
       ...form(game, streaks)
     ].filter((r): r is InterestReason => r != null);
@@ -233,7 +234,8 @@ function closeness(game: Game, homeProb: number): InterestReason {
  * absent forecast is not a fine day.
  */
 function conditions(game: Game, weather: WeatherSnapshot | null): InterestReason | null {
-  const w = weatherFor(weather, game.id);
+  // a forecast for a filler kickoff is a forecast for the wrong day
+  const w = game.timeTbc ? null : weatherFor(weather, game.id);
   if (!isTough(w)) return null;
   const label = weatherLabel(w);
   if (!label) return null;

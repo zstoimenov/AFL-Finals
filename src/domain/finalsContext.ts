@@ -3,7 +3,7 @@ import type { ClubResult } from './club';
 import type { Meeting } from './seasonStats';
 import { currentStreak, recentResults } from './club';
 import { completedGames, gameStart } from './features';
-import { sortedStandings } from './ladder';
+import { ladderSettled, sortedStandings } from './ladder';
 import { headToHeadRecord } from './seasonStats';
 import { homeVenuesByTeam, isAwayTravelling } from './venues';
 
@@ -77,6 +77,7 @@ export function buildFinalsContext(
   const corpus = [...history, ...completedGames(before)];
 
   const ladder = sortedStandings(snapshot.standings);
+  const settled = ladderSettled(snapshot.standings);
   const homeVenues = homeVenuesByTeam([
     ...history.filter((g) => g.year < snapshot.meta.year),
     ...snapshot.games
@@ -87,7 +88,7 @@ export function buildFinalsContext(
     const rank = ladder.findIndex((s) => s.id === teamId);
     return {
       teamId,
-      rank: rank >= 0 ? rank + 1 : null,
+      rank: settled && rank >= 0 ? rank + 1 : null,
       form: recentResults(before, teamId, FORM_GAMES),
       streak: currentStreak(before, teamId),
       // the Grand Final is neutral ground for both, so nobody is "travelling"

@@ -3,7 +3,7 @@ import type { Game, Snapshot, TeamLocks } from '../domain/types';
 import type { SimOutput } from '../domain/simulate';
 import { TEAMS } from '../domain/teams';
 import { isFavourite } from '../domain/favourite';
-import { sortedStandings } from '../domain/ladder';
+import { ladderSettled, sortedStandings } from '../domain/ladder';
 import { lockLabel } from '../domain/locks';
 import TeamChip from './TeamChip';
 import LockBadge from './LockBadge';
@@ -72,7 +72,7 @@ export default function TeamDetail({
             </button>
           </div>
           <p className="sheet-sub">
-            #{rank} on the ladder · {standing.wins}–{standing.losses}
+            {ladderSettled(snapshot.standings) ? `#${rank} on the ladder` : 'No ladder position yet'} · {standing.wins}–{standing.losses}
             {standing.draws > 0 ? `–${standing.draws}` : ''} · {standing.pts} pts ·{' '}
             {standing.percentage.toFixed(1)}%{' '}
             {label && <LockBadge label={label} />}

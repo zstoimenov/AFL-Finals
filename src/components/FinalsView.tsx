@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BracketMatch, Game, Snapshot } from '../domain/types';
 import { currentBracketWeek } from '../domain/buildBracket';
 import { buildFinalsContexts, finalsProgress, nextFinal } from '../domain/finalsContext';
-import { formatGameDateTime, prefersReducedMotion } from '../domain/format';
+import { formatKickoff, prefersReducedMotion } from '../domain/format';
+import { ladderSettled } from '../domain/ladder';
 import { teamName } from '../domain/teams';
 import MatchCard from './MatchCard';
 import TeamChip from './TeamChip';
@@ -138,6 +139,7 @@ export default function FinalsView({
         started={finalsStarted}
         remaining={progress.remaining}
         totalRounds={snapshot.meta.totalRounds}
+        settled={ladderSettled(snapshot.standings)}
       />
 
       <div className="bracket-pager">
@@ -221,13 +223,15 @@ function FinalsLead({
   next,
   started,
   remaining,
-  totalRounds
+  totalRounds,
+  settled
 }: {
   premier: number | null;
   next: BracketMatch | null;
   started: boolean;
   remaining: number;
   totalRounds: number;
+  settled: boolean;
 }) {
   if (premier != null) {
     return (
@@ -257,7 +261,7 @@ function FinalsLead({
             <TeamChip teamId={game.ateamid} short />
           </p>
           <p className="finals-lead-sub">
-            {formatGameDateTime(game.date, game.unixtime)}
+            {formatKickoff(game)}
             {game.venue ? ` · ${game.venue}` : ''}
           </p>
         </div>
@@ -272,7 +276,7 @@ function FinalsLead({
         <p className="finals-lead-sub">
           {started
             ? `${remaining} match${remaining === 1 ? '' : 'es'} still to be played — fixtures appear here as the AFL schedules them.`
-            : `The bracket below is projected from the current ladder and re-draws itself after every result. Finals begin after Round ${totalRounds}.`}
+            : `The bracket below is projected from ${settled ? 'the current ladder' : 'simulated seasons until every club has played'} and re-draws itself after every result. Finals begin after Round ${totalRounds}.`}
         </p>
       </div>
     </div>

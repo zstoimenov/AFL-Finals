@@ -19,7 +19,7 @@ import type {
 import type { SimOutput } from './domain/simulate';
 import { computeLocks } from './domain/locks';
 import { buildBracket } from './domain/buildBracket';
-import { finalsGames } from './domain/ladder';
+import { finalsGames, ladderSettled } from './domain/ladder';
 import { completedGames } from './domain/features';
 import { archivedBefore, supportsProjectedBracket } from './domain/season';
 import { formatUpdatedAt, formatUpdatedShort } from './domain/format';
@@ -479,8 +479,8 @@ export default function App() {
       {isLive && !liveFinalsStarted && !dismissed.has('prefinals') && (
         <div className="banner subtle" role="note">
           <span>
-            Finals haven&apos;t started yet — the bracket is projected from the current ladder and
-            updates automatically as results come in.
+            Finals haven&apos;t started yet — the bracket is projected from{' '}
+            {ladderSettled(live.standings) ? 'the current ladder' : 'simulated seasons'} and updates automatically as results come in.
           </span>
           <button
             type="button"

@@ -8,7 +8,8 @@ import {
   matchParticipants,
   type MatchKey
 } from './bracket';
-import { finalsGames, sortedStandings } from './ladder';
+import { finalsGames, ladderSettled, sortedStandings } from './ladder';
+import { projectedOrder } from './projection';
 import { computeRatings, squiggleProb, winProb } from './predict';
 
 const PLACEHOLDERS: Partial<Record<MatchKey, { home?: string; away?: string }>> = {
@@ -26,6 +27,10 @@ const PLACEHOLDERS: Partial<Record<MatchKey, { home?: string; away?: string }>> 
  * ladder during the home & away season, filled with real fixtures/results
  * once finals begin. Undecided slots carry the simulation's most likely
  * occupants; decided/immovable slots are flagged locked.
+ *
+ * Until every club has played, the ladder is only an alphabetical list, so the
+ * seeds come from the simulation's projected finishing order instead. Without a
+ * simulation yet, the slots stay open rather than naming clubs for no reason.
  */
 export function buildBracket(
   snapshot: Snapshot,
@@ -34,11 +39,15 @@ export function buildBracket(
   history: Game[] = []
 ): BracketMatch[] {
   const ladder = sortedStandings(snapshot.standings);
-  const seeds = ladder.slice(0, 10).map((s) => s.id);
   const priorHistory = history.filter((g) => g.year < snapshot.meta.year);
   const ratings = computeRatings(snapshot.standings, snapshot.games, { history: priorHistory });
   const lockByTeam = new Map(locks.map((l) => [l.teamId, l]));
   const finalsStarted = finalsGames(snapshot.games).length > 0;
+  const order =
+    finalsStarted || ladderSettled(snapshot.standings)
+      ? ladder.map((s) => s.id)
+      : projectedOrder(sim);
+  const seeds = order.slice(0, 10);
 
   // fold real finals results into bracket slots, week by week
   const results: Partial<Record<MatchKey, number>> = {};
